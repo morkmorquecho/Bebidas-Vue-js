@@ -1,9 +1,16 @@
 <script setup>
     import { RouterLink, useRoute } from 'vue-router';
     import { computed } from 'vue';
-    const route = useRoute()
+    import { UserBebidasStore } from '@/stores/bebidas';
 
+    const route = useRoute()
     const PaginaInicio = computed(() => route.name === 'inicio')
+
+    const store = UserBebidasStore()
+
+    const handleSubmit = () => {
+        store.obtenerRecetas()
+    }
 </script>
 
 <template>
@@ -38,13 +45,21 @@
                     >
                     Favoritos
                     </RouterLink>
+
+                    <RouterLink
+                        :to="{name: 'ia'}"
+                        class="text-white uppercase font-bold"
+                        active-class="text-orange-500"
+                    >
+                    Generar con IA
+                    </RouterLink>
                 </nav>
             </div>
 
             <form 
-                action="" 
                 class="md:w-1/2 2xl:w-1/3 bg-orange-400 my-32 p-10 rounded-lg shadow space-y-6"   
-                v-if="PaginaInicio"     
+                v-if="PaginaInicio"   
+                @submit.prevent="handleSubmit"
             >
                 <div class="space-y-4">
                     <label class="block text-white uppercase font-extrabold text-lg">
@@ -53,7 +68,8 @@
                     <input 
                         type="text" 
                         class="p-3 w-full rounded-lg focus:outline-none"
-                        placeholder="Nombre o Ingrediente: pipi"                
+                        placeholder="Nombre o Ingrediente: pipi"  
+                        v-model="store.busqueda.nombre"              
                     >
                 </div>
 
@@ -63,11 +79,16 @@
                     </label>
                     <select 
                         id="ingredientes"
-                        type="text" 
                         class="p-3 w-full rounded-lg focus:outline-none"
-                        placeholder="Nombre o Ingrediente: pipi"                
+                        placeholder="Nombre o Ingrediente: pipi" 
+                        v-model="store.busqueda.categoria"
                     >
                         <option value=""> -- Selecciona -- </option>
+                        <option
+                            v-for="categoria in store.categorias" 
+                            :key="categoria.strCategory"                            
+                            :value="categoria.strCategory"                            
+                        > {{ categoria.strCategory }}</option>
                     </select>
                 </div>
 
@@ -75,9 +96,7 @@
                     type="submit" 
                     class="bg-orange-800 hover:bg-orange-900 cursor-pointer text-white font-extrabold w-full p-2
                     rounded-lg uppercase"
-
                     Value="Buscar receta"
-
                 >
             </form>
         </div>
